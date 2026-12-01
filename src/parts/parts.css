@@ -699,3 +699,55 @@
 .pa-root.embed .pa-body {
   overscroll-behavior: auto;
 }
+
+/* battery: supported packs; hovering a long-endurance pack enlarges the battery by 2/3 */
+.pa-part {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.pa-part.grow {
+  /* grows upward from its base, clear of its label */
+  transform-origin: center bottom;
+  transform: scale(1.6667);
+  transition: transform 0.35s var(--ease), opacity 0.25s var(--ease);
+}
+.pa-part[data-part='battery'] {
+  transform-origin: center bottom;
+  transition: transform 0.35s var(--ease), opacity 0.25s var(--ease);
+}
+.pa-hero.battery,
+.pa-root.compact .pa-hero.battery {
+  padding: 34px 0 30px;
+}
+.pa-hero.battery .pa-thumb,
+.pa-root.compact .pa-hero.battery .pa-thumb,
+.pa-root.compact.tall .pa-hero.battery .pa-thumb {
+  height: 80px;
+  width: 60%;
+  margin: 0 auto;
+  overflow: visible;
+  transform-box: fill-box;
+  transition: transform 0.35s var(--ease);
+}
+.pa-hero.battery.grow .pa-thumb {
+  transform: scale(1.6667);
+}
+.pa-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+.pa-list li.long {
+  cursor: default;
+  outline: none;
+  transition: color 0.2s;
+}
+.pa-list li.long:hover,
+.pa-list li.long:focus-visible {
+  color: var(--pa-hi);
+}
+.pa-root.compact .pa-specs > div {
+  align-content: start;
+}

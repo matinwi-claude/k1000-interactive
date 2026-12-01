@@ -101,6 +101,22 @@ export const CATEGORIES: Category[] = [
   { id: 'communications', label: 'Communications', code: 'COM' },
 ];
 
+/** Battery packs the aircraft supports (shown in the battery's specifications on the 2D parts atlas). */
+export const BATTERY_PACKS: { name: string; longEndurance: boolean }[] = [
+  { name: 'Standard 6S16P', longEndurance: false },
+  { name: 'Standard 6S10P', longEndurance: false },
+  { name: 'Long Endurance 14 subpacks', longEndurance: true },
+  { name: 'Long Endurance 12 subpacks', longEndurance: true },
+  { name: 'Long Endurance 10 subpacks', longEndurance: true },
+  { name: 'Long Endurance 8 subpacks', longEndurance: true },
+];
+
+/** Waveforms supported by each radio (shown under "Waveforms" in its specifications). */
+export const RADIO_WAVEFORMS: Record<string, string[]> = {
+  silvus: [],
+  'silvus-4400': [],
+};
+
 /** Aircraft-level facts from the public product page (shown in the status panel). */
 export const AIRCRAFT = {
   name: 'K1000ULE',
@@ -724,7 +740,7 @@ export const COMPONENTS: DroneComponent[] = [
   },
   {
     id: 'mod',
-    name: 'MOD',
+    name: 'MOD Payload',
     category: 'payload',
     system: 'Mission Payload',
     type: 'MOD Payload',

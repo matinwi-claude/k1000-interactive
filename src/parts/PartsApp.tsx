@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { LABELS, type AtlasLabel } from './labels';
-import { AIRCRAFT, CATEGORIES, COMPONENT_MAP, type CategoryId } from '../data/components';
+import { AIRCRAFT, BATTERY_PACKS, CATEGORIES, COMPONENT_MAP, RADIO_WAVEFORMS, type CategoryId } from '../data/components';
 import { BUILD_PAYLOADS } from '../data/build';
 import { IconClose } from '../components/Icons';
 
@@ -23,6 +23,8 @@ export interface LineArt {
 const ITEMS = BUILD_PAYLOADS.map((p) => p.id).filter((id) => COMPONENT_MAP[id]);
 const ITEM_KIND = Object.fromEntries(BUILD_PAYLOADS.map((p) => [p.id, p.kind])) as Record<string, 'radio' | 'payload'>;
 const IS_ITEM = new Set(ITEMS);
+/** Parts with a specifications panel: the payloads and radios, plus the battery (its supported packs). */
+const HAS_SPECS = new Set([...ITEMS, 'battery']);
 const CAT_ORDER = CATEGORIES.map((c) => c.id);
 
 // ───────────────────────────────────────────── URL options (also used when embedded)
@@ -59,11 +61,19 @@ interface Pin {
 type PartState = '' | 'hi' | 'sel' | 'dim';
 
 /** One component of the drawing. */
-const PartShape = memo(function PartShape({ p, state, dotR, delay }: { p: Part; state: PartState; dotR: number; delay: number }) {
+const PartShape = memo(function PartShape({ p, state, dotR, delay, grow }: { p: Part; state: PartState; dotR: number; delay: number; grow?: boolean }) {
   const c = COMPONENT_MAP[p.id];
   const small = p.box ? Math.max(p.box[2] - p.box[0], p.box[3] - p.box[1]) < 26 : true;
   return (
-    <g className={`pa-part ${state}`} data-part={p.id} tabIndex={0} role="button" aria-label={c.name} aria-pressed={state === 'sel'} style={{ animationDelay: `${delay}s` }}>
+    <g
+      className={`pa-part ${state} ${grow ? 'grow' : ''}`}
+      data-part={p.id}
+      tabIndex={0}
+      role="button"
+      aria-label={c.name}
+      aria-pressed={state === 'sel'}
+      style={{ animationDelay: `${delay}s` }}
+    >
       {p.region && <path className="pa-fill" d={p.region} />}
       {p.dd && <path className="pa-detail" d={p.dd} />}
       <path className="pa-line" d={p.d} />
@@ -96,14 +106,17 @@ export function PartsApp({ art, payloadArt }: { art: LineArt; payloadArt: LineAr
 
   // the drawing's content box (viewBox units): parts plus label anchors
   const content = useMemo(() => {
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    let x0 = Infinity,
+      y0 = Infinity,
+      x1 = -Infinity,
+      y1 = -Infinity;
     const add = (x: number, y: number) => {
       x0 = Math.min(x0, x);
       y0 = Math.min(y0, y);
       x1 = Math.max(x1, x);
       y1 = Math.max(y1, y);
     };
-    for (const p of PARTS) if (p.box) add(p.box[0], p.box[1]), add(p.box[2], p.box[3]);
+    for (const p of PARTS) if (p.box) (add(p.box[0], p.box[1]), add(p.box[2], p.box[3]));
     for (const l of LABELS) if (l.at) add(l.at[0], l.at[1]);
     return { x: x0 - 12, y: y0 - 12, w: x1 - x0 + 24, h: y1 - y0 + 40 };
   }, [PARTS]);
@@ -111,8 +124,10 @@ export function PartsApp({ art, payloadArt }: { art: LineArt; payloadArt: LineAr
   const wrap = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 1200, h: 800 });
   const [view, setView] = useState<View>({ k: 1, x: 0, y: 0 });
-  const [selected, setSelected] = useState<string | null>(opt.component && IS_ITEM.has(opt.component) ? opt.component : null);
+  const [selected, setSelected] = useState<string | null>(opt.component && HAS_SPECS.has(opt.component) ? opt.component : null);
   const [pin, setPin] = useState<Pin | null>(null);
+  /** hovering a long-endurance pack in the battery's specs enlarges the battery by 2/3 */
+  const [grow, setGrow] = useState(false);
   const [hoverPart, setHoverPart] = useState<string | null>(null);
   const [hoverGroup, setHoverGroup] = useState<string[] | null>(null);
   const [filter, setFilter] = useState<CategoryId | null>(opt.category);
@@ -170,7 +185,8 @@ export function PartsApp({ art, payloadArt }: { art: LineArt; payloadArt: LineAr
 
   // ── selection (payloads / radios) and pins (aircraft parts)
   const select = useCallback((id: string | null) => {
-    setSelected(id && IS_ITEM.has(id) ? id : null);
+    setSelected(id && HAS_SPECS.has(id) ? id : null);
+    if (id && HAS_SPECS.has(id)) setPin(null);
     setTip(null);
   }, []);
   const pinPart = useCallback(
@@ -183,10 +199,11 @@ export function PartsApp({ art, payloadArt }: { art: LineArt; payloadArt: LineAr
   );
   const pinLabel = useCallback(
     (l: AtlasLabel) => {
+      if (l.ids.length === 1 && HAS_SPECS.has(l.ids[0])) return select(selected === l.ids[0] ? null : l.ids[0]);
       if (l.ids.length === 1) return pinPart(pin?.ids[0] === l.ids[0] ? null : l.ids[0]);
       setPin((cur) => (cur && cur.ids === l.ids ? null : { ids: l.ids, name: l.text, at: labelAt(l, PART_MAP) }));
     },
-    [PART_MAP, pin, pinPart],
+    [PART_MAP, pin, pinPart, select, selected],
   );
 
   useEffect(() => {
@@ -194,7 +211,7 @@ export function PartsApp({ art, payloadArt }: { art: LineArt; payloadArt: LineAr
     post({ k1000: 'select', id: selected, name: c?.name ?? null, category: c?.category ?? null });
   }, [selected]);
   useEffect(() => {
-    if (opt.component && !IS_ITEM.has(opt.component)) pinPart(opt.component);
+    if (opt.component && !HAS_SPECS.has(opt.component)) pinPart(opt.component);
   }, [pinPart]);
   useEffect(() => {
     post({ k1000: 'ready', components: ITEMS, page: 'parts' });
@@ -203,7 +220,7 @@ export function PartsApp({ art, payloadArt }: { art: LineArt; payloadArt: LineAr
       if (!d || typeof d !== 'object' || typeof d.k1000 !== 'string') return;
       if (d.k1000 === 'select') {
         const id = typeof d.value === 'string' ? d.value : null;
-        if (id && IS_ITEM.has(id)) select(id);
+        if (id && HAS_SPECS.has(id)) select(id);
         else {
           select(null);
           pinPart(id);
@@ -223,6 +240,7 @@ export function PartsApp({ art, payloadArt }: { art: LineArt; payloadArt: LineAr
 
   const step = useCallback(
     (dir: 1 | -1) => {
+      if (selected && !IS_ITEM.has(selected)) return;
       const i = selected ? ITEMS.indexOf(selected) : -1;
       select(ITEMS[(i + dir + ITEMS.length) % ITEMS.length]);
     },
@@ -332,7 +350,10 @@ export function PartsApp({ art, payloadArt }: { art: LineArt; payloadArt: LineAr
         window.removeEventListener('pointermove', move);
         window.removeEventListener('pointerup', up);
         window.removeEventListener('pointercancel', up);
-        if (g.moved < 6 && ev.type === 'pointerup') pinPart(g.target && !(pin?.ids.length === 1 && pin.ids[0] === g.target) ? g.target : null);
+        if (g.moved < 6 && ev.type === 'pointerup') {
+          if (g.target && HAS_SPECS.has(g.target)) select(g.target === selected ? null : g.target);
+          else pinPart(g.target && !(pin?.ids.length === 1 && pin.ids[0] === g.target) ? g.target : null);
+        }
       }
     };
     if (g.pts.size === 1) {
@@ -354,17 +375,17 @@ export function PartsApp({ art, payloadArt }: { art: LineArt; payloadArt: LineAr
     const out: Record<string, PartState> = {};
     const hot = new Set(hoverGroup ?? (hoverPart ? [hoverPart] : []));
     const pinned = new Set(pin?.ids ?? []);
-    const focus = hot.size > 0 || pinned.size > 0 || !!filter;
+    const focus = hot.size > 0 || pinned.size > 0 || !!filter || (!!selected && DRAWN.includes(selected));
     for (const id of DRAWN) {
       const inFilter = !filter || COMPONENT_MAP[id].category === filter;
-      if (pinned.has(id)) out[id] = 'sel';
+      if (pinned.has(id) || id === selected) out[id] = 'sel';
       else if (hot.has(id)) out[id] = 'hi';
       else if (!focus) out[id] = '';
       else if (hot.size === 0 && filter && inFilter) out[id] = '';
       else out[id] = 'dim';
     }
     return out;
-  }, [hoverGroup, hoverPart, pin, filter, DRAWN]);
+  }, [hoverGroup, hoverPart, pin, filter, DRAWN, selected]);
 
   const delays = useMemo(() => {
     const out: Record<string, number> = {};
@@ -402,7 +423,8 @@ export function PartsApp({ art, payloadArt }: { art: LineArt; payloadArt: LineAr
           const id = (e.target as Element).getAttribute?.('data-part');
           if (id && (e.key === 'Enter' || e.key === ' ')) {
             e.preventDefault();
-            pinPart(pin?.ids[0] === id ? null : id);
+            if (HAS_SPECS.has(id)) select(id === selected ? null : id);
+            else pinPart(pin?.ids[0] === id ? null : id);
           }
         }}
         onFocus={(e) => setHoverPart((e.target as Element).getAttribute?.('data-part') ?? null)}
@@ -411,7 +433,7 @@ export function PartsApp({ art, payloadArt }: { art: LineArt; payloadArt: LineAr
         <svg className="pa-svg" width={size.w} height={size.h} role="group" aria-label={`${AIRCRAFT.name} exploded parts drawing`}>
           <g className={gesturing ? '' : 'pa-ease'} style={{ transform: `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${s.toFixed(5)})` }}>
             {PARTS.map((p) => (
-              <PartShape key={p.id} p={p} state={states[p.id]} dotR={12 / s} delay={delays[p.id]} />
+              <PartShape key={p.id} p={p} state={states[p.id]} dotR={12 / s} delay={delays[p.id]} grow={p.id === 'battery' && grow} />
             ))}
           </g>
         </svg>
@@ -483,7 +505,7 @@ export function PartsApp({ art, payloadArt }: { art: LineArt; payloadArt: LineAr
         </div>
       )}
 
-      <ItemsPanel selected={selected} thumbs={THUMBS} compact={compact} onSelect={select} onStep={step} />
+      <ItemsPanel selected={selected} thumbs={{ ...THUMBS, battery: PART_MAP.battery }} compact={compact} onSelect={select} onStep={step} onGrow={setGrow} />
     </div>
   );
 }
@@ -495,13 +517,21 @@ function ItemsPanel({
   compact,
   onSelect,
   onStep,
+  onGrow,
 }: {
   selected: string | null;
   thumbs: Record<string, Part>;
   compact: boolean;
   onSelect: (id: string | null) => void;
   onStep: (d: 1 | -1) => void;
+  onGrow: (on: boolean) => void;
 }) {
+  const [heroGrow, setHeroGrow] = useState(false);
+  const growOn = (on: boolean) => {
+    setHeroGrow(on);
+    onGrow(on);
+  };
+  useEffect(() => () => onGrow(false), [selected, onGrow]);
   const list = useRef<HTMLDivElement>(null);
   const c = selected ? COMPONENT_MAP[selected] : null;
   // keep the list where it was when coming back from a specs view
@@ -520,7 +550,7 @@ function ItemsPanel({
     return (
       <aside className="pa-items detail" key={selected} aria-label={`${c.name} specifications`} onPointerDown={(e) => e.stopPropagation()}>
         <header>
-          <button className="pa-back" onClick={() => onSelect(null)} aria-label="Back to payloads and radios">
+          <button className="pa-back" onClick={() => onSelect(null)} aria-label="Back">
             ←
           </button>
           <h2>Specifications</h2>
@@ -529,7 +559,7 @@ function ItemsPanel({
           </button>
         </header>
         <div className="pa-body">
-          <div className="pa-hero">
+          <div className={`pa-hero ${selected === 'battery' ? 'battery' : ''} ${heroGrow ? 'grow' : ''}`}>
             <Thumb p={thumbs[selected]} />
           </div>
           <dl className="pa-specs">
@@ -537,23 +567,64 @@ function ItemsPanel({
               <dt>Name</dt>
               <dd>{c.name}</dd>
             </div>
-            <div>
-              <dt>Type</dt>
-              <dd>{ITEM_KIND[selected] === 'radio' ? 'Radio' : 'Payload'}</dd>
-            </div>
+            {selected === 'battery' ? (
+              <div>
+                <dt>Batteries Supported</dt>
+                <dd>
+                  <ul className="pa-list">
+                    {BATTERY_PACKS.map((b) =>
+                      b.longEndurance ? (
+                        <li
+                          key={b.name}
+                          className="long"
+                          tabIndex={0}
+                          onPointerEnter={(e) => e.pointerType === 'mouse' && growOn(true)}
+                          onPointerLeave={(e) => e.pointerType === 'mouse' && growOn(false)}
+                          onFocus={() => growOn(true)}
+                          onBlur={() => growOn(false)}
+                        >
+                          {b.name}
+                        </li>
+                      ) : (
+                        <li key={b.name}>{b.name}</li>
+                      ),
+                    )}
+                  </ul>
+                </dd>
+              </div>
+            ) : (
+              <div>
+                <dt>Type</dt>
+                <dd>{ITEM_KIND[selected] === 'radio' ? 'Radio' : 'Payload'}</dd>
+              </div>
+            )}
+            {!!RADIO_WAVEFORMS[selected]?.length && (
+              <div>
+                <dt>Waveforms</dt>
+                <dd>
+                  <ul className="pa-list">
+                    {RADIO_WAVEFORMS[selected].map((w) => (
+                      <li key={w}>{w}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            )}
           </dl>
         </div>
-        <footer>
-          <button onClick={() => onStep(-1)} aria-label="Previous item">
-            ←
-          </button>
-          <span>
-            {ITEMS.indexOf(selected) + 1} / {ITEMS.length}
-          </span>
-          <button onClick={() => onStep(1)} aria-label="Next item">
-            →
-          </button>
-        </footer>
+        {IS_ITEM.has(selected) && (
+          <footer>
+            <button onClick={() => onStep(-1)} aria-label="Previous item">
+              ←
+            </button>
+            <span>
+              {ITEMS.indexOf(selected) + 1} / {ITEMS.length}
+            </span>
+            <button onClick={() => onStep(1)} aria-label="Next item">
+              →
+            </button>
+          </footer>
+        )}
       </aside>
     );
   }
