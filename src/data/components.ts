@@ -113,8 +113,8 @@ export const BATTERY_PACKS: { name: string; longEndurance: boolean }[] = [
 
 /** Waveforms supported by each radio (shown under "Waveforms" in its specifications). */
 export const RADIO_WAVEFORMS: Record<string, string[]> = {
-  silvus: [],
-  'silvus-4400': [],
+  silvus: ['Silvus'],
+  'silvus-4400': ['Silvus'],
 };
 
 /** Aircraft-level facts from the public product page (shown in the status panel). */

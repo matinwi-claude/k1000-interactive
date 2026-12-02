@@ -41,7 +41,7 @@ The site deploys as a **Cloudflare Worker with Static Assets**. Everything is se
 | Build command | *(leave empty — wrangler runs it)* |
 | Deploy command | `npx wrangler deploy` |
 
-The Worker name in the dashboard must match `name = "k1000"` in `wrangler.toml`. Change one of them if they differ.
+The Worker name in the dashboard must match `name = "k1000interactive"` in `wrangler.toml`. Change one of them if they differ.
 
 **CLI:** `npx wrangler login` then `npm run deploy`.
 
