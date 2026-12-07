@@ -797,3 +797,10 @@
   border-radius: 50%;
   background: var(--pa-hi);
 }
+
+/* list rows (Waveforms, Capabilities): label on its own line, bullet points underneath */
+.pa-specs > .pa-stack,
+.pa-root.compact .pa-specs > .pa-stack {
+  grid-template-columns: 1fr;
+  gap: 6px;
+}

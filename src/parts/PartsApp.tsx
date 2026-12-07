@@ -605,7 +605,7 @@ function ItemsPanel({
               </div>
             )}
             {specSheet(selected).extra?.map(([k, v]) => (
-              <div key={k}>
+              <div key={k} className={Array.isArray(v) ? 'pa-stack' : undefined}>
                 <dt>{k}</dt>
                 <dd>
                   {Array.isArray(v) ? (
@@ -621,10 +621,10 @@ function ItemsPanel({
               </div>
             ))}
             {!!RADIO_WAVEFORMS[selected]?.length && (
-              <div>
+              <div className="pa-stack">
                 <dt>Waveforms</dt>
                 <dd>
-                  <ul className="pa-list">
+                  <ul className="pa-list pa-bullets">
                     {RADIO_WAVEFORMS[selected].map((w) => (
                       <li key={w}>{w}</li>
                     ))}
