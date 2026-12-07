@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { LABELS, type AtlasLabel } from './labels';
 import { AIRCRAFT, BATTERY_PACKS, CATEGORIES, COMPONENT_MAP, RADIO_WAVEFORMS, specSheet, type CategoryId } from '../data/components';
 import { BUILD_PAYLOADS } from '../data/build';
@@ -60,23 +60,98 @@ interface Pin {
 
 type PartState = '' | 'hi' | 'sel' | 'dim';
 
+/**
+ * Battery length for the long-endurance packs: the drawing is cut through the middle of the
+ * pack (where only lengthwise edges run), the end caps keep their shape and only that slice is
+ * stretched, so the pack gets longer without distorting. AXIS is the pack's length in the iso view.
+ */
+const AXIS = (32.6 * Math.PI) / 180;
+const U = [Math.cos(AXIS), Math.sin(AXIS)] as const;
+type Cut = { a: number; b: number; len: number; mid: number };
+const CUTS = new WeakMap<Part, Cut>();
+function batteryCut(p: Part): Cut {
+  let c = CUTS.get(p);
+  if (c) return c;
+  const t = Array.from(p.d.matchAll(/(-?[\d.]+)[ ,](-?[\d.]+)/g), (m) => +m[1] * U[0] + +m[2] * U[1]).sort((x, y) => x - y);
+  const t0 = t[0],
+    t1 = t[t.length - 1];
+  // widest gap between drawn vertices in the middle half of the pack
+  let a = (t0 + t1) / 2,
+    b = a;
+  for (let i = 1; i < t.length; i++)
+    if (t[i - 1] > t0 + (t1 - t0) * 0.2 && t[i] < t1 - (t1 - t0) * 0.2 && t[i] - t[i - 1] > b - a) {
+      a = t[i - 1];
+      b = t[i];
+    }
+  const pad = (b - a) * 0.1;
+  c = { a: a + pad, b: b - pad, len: t1 - t0, mid: (t0 + t1) / 2 };
+  CUTS.set(p, c);
+  return c;
+}
+/** points of the half-plane strip t0 ≤ t ≤ t1 (perpendicular to the pack's length) */
+function strip(t0: number, t1: number) {
+  const V = [-U[1], U[0]],
+    S = 1e4;
+  return [
+    [t0, -S],
+    [t1, -S],
+    [t1, S],
+    [t0, S],
+  ]
+    .map(([t, s]) => `${(t * U[0] + s * V[0]).toFixed(1)},${(t * U[1] + s * V[1]).toFixed(1)}`)
+    .join(' ');
+}
+function Stretch({ p, len, anchor, children }: { p: Part; len: number; anchor: 'front' | 'centre'; children: ReactNode }) {
+  const id = useId().replace(/:/g, '');
+  const c = batteryCut(p);
+  const extra = (len - 1) * c.len; // added length, in drawing units
+  const scale = 1 + extra / (c.b - c.a);
+  // front stays put (drawing) or the pack grows both ways about its centre (specs thumbnail)
+  const shift = anchor === 'front' ? 0 : extra / 2;
+  const px = (k: number) => `${(k * U[0]).toFixed(2)}px, ${(k * U[1]).toFixed(2)}px`;
+  const bx = c.b * U[0],
+    by = c.b * U[1];
+  const slices: [string, string][] = [
+    [strip(c.b, c.b + 1e4), `translate(${px(shift)})`],
+    [strip(c.a, c.b), `translate(${px(shift)}) translate(${bx}px, ${by}px) rotate(32.6deg) scaleX(${scale}) rotate(-32.6deg) translate(${-bx}px, ${-by}px)`],
+    [strip(c.a - 1e4, c.a), `translate(${px(shift - extra)})`],
+  ];
+  return (
+    <>
+      <defs>
+        {slices.map(([pts], i) => (
+          <clipPath id={`${id}-${i}`} key={i} clipPathUnits="userSpaceOnUse">
+            <polygon points={pts} />
+          </clipPath>
+        ))}
+      </defs>
+      {slices.map(([, tf], i) => (
+        <g key={i} className="pa-stretch" style={{ transform: tf }}>
+          <g clipPath={`url(#${id}-${i})`}>{children}</g>
+        </g>
+      ))}
+    </>
+  );
+}
+
 /** One component of the drawing. */
 const PartShape = memo(function PartShape({ p, state, dotR, delay, grow = 1 }: { p: Part; state: PartState; dotR: number; delay: number; grow?: number }) {
   const c = COMPONENT_MAP[p.id];
   const small = p.box ? Math.max(p.box[2] - p.box[0], p.box[3] - p.box[1]) < 26 : true;
   return (
-    <g
-      className={`pa-part ${state} ${grow !== 1 ? 'grow' : ''}`}
-      data-part={p.id}
-      tabIndex={0}
-      role="button"
-      aria-label={c.name}
-      aria-pressed={state === 'sel'}
-      style={{ animationDelay: `${delay}s`, ...(p.id === 'battery' ? ({ '--len': grow } as CSSProperties) : null) }}
-    >
-      {p.region && <path className="pa-fill" d={p.region} />}
-      {p.dd && <path className="pa-detail" d={p.dd} />}
-      <path className="pa-line" d={p.d} />
+    <g className={`pa-part ${state}`} data-part={p.id} tabIndex={0} role="button" aria-label={c.name} aria-pressed={state === 'sel'} style={{ animationDelay: `${delay}s` }}>
+      {p.id === 'battery' ? (
+        <Stretch p={p} len={grow} anchor="front">
+          {p.region && <path className="pa-fill" d={p.region} />}
+          <path className="pa-line" d={p.d} />
+        </Stretch>
+      ) : (
+        <>
+          {p.region && <path className="pa-fill" d={p.region} />}
+          {p.dd && <path className="pa-detail" d={p.dd} />}
+          <path className="pa-line" d={p.d} />
+        </>
+      )}
       <path className="pa-hit" d={p.d} />
       {small && p.c && <circle className="pa-hitdot" cx={p.c[0]} cy={p.c[1]} r={dotR} />}
     </g>
@@ -84,15 +159,33 @@ const PartShape = memo(function PartShape({ p, state, dotR, delay, grow = 1 }: {
 });
 
 /** A payload / radio drawing, fitted to its own box. */
-function Thumb({ p }: { p: Part | undefined }) {
+function Thumb({ p, len }: { p: Part | undefined; len?: number }) {
   const b = p?.box;
   if (!p || !b) return <svg className="pa-thumb" />;
   const pad = 0.12 * Math.max(b[2] - b[0], b[3] - b[1]);
-  return (
-    <svg className="pa-thumb" viewBox={`${b[0] - pad} ${b[1] - pad} ${b[2] - b[0] + pad * 2} ${b[3] - b[1] + pad * 2}`} preserveAspectRatio="xMidYMid meet" aria-hidden>
+  // a battery thumbnail leaves room for the longest pack (×2), grown about its centre
+  const room = len === undefined ? [0, 0] : [(batteryCut(p).len / 2) * U[0], (batteryCut(p).len / 2) * U[1]];
+  const paths = (
+    <>
       {p.region && <path className="fill" d={p.region} />}
-      {p.dd && <path className="detail" d={p.dd} />}
+      {p.dd && len === undefined && <path className="detail" d={p.dd} />}
       <path className="line" d={p.d} />
+    </>
+  );
+  return (
+    <svg
+      className="pa-thumb"
+      viewBox={`${b[0] - pad - room[0]} ${b[1] - pad - room[1]} ${b[2] - b[0] + (pad + room[0]) * 2} ${b[3] - b[1] + (pad + room[1]) * 2}`}
+      preserveAspectRatio="xMidYMid meet"
+      aria-hidden
+    >
+      {len === undefined ? (
+        paths
+      ) : (
+        <Stretch p={p} len={len} anchor="centre">
+          {paths}
+        </Stretch>
+      )}
     </svg>
   );
 }
@@ -559,8 +652,8 @@ function ItemsPanel({
           </button>
         </header>
         <div className="pa-body">
-          <div className={`pa-hero ${selected === 'battery' ? 'battery' : ''} ${heroGrow !== 1 ? 'grow' : ''}`} style={{ '--len': heroGrow } as CSSProperties}>
-            <Thumb p={thumbs[selected]} />
+          <div className={`pa-hero ${selected === 'battery' ? 'battery' : ''}`}>
+            <Thumb p={thumbs[selected]} len={selected === 'battery' ? heroGrow : undefined} />
           </div>
           <dl className="pa-specs">
             <div>
@@ -568,7 +661,7 @@ function ItemsPanel({
               <dd>{c.name}</dd>
             </div>
             {selected === 'battery' ? (
-              <div>
+              <div className="pa-stack">
                 <dt>Batteries Supported</dt>
                 <dd>
                   <ul className="pa-list">

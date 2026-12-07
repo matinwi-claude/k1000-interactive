@@ -86,8 +86,8 @@ export const CATEGORIES: Category[] = [
 /** Battery packs the aircraft supports (shown in the battery's specifications on the 2D parts atlas). */
 /** Supported battery packs. `length` is relative to the drawn 6S16P battery (shown when a long-endurance pack is hovered). */
 export const BATTERY_PACKS: { name: string; longEndurance: boolean; length: number }[] = [
-  { name: 'Standard 6S16P', longEndurance: false, length: 1 },
   { name: 'Standard 6S10P', longEndurance: false, length: 1 },
+  { name: 'Standard 6S16P', longEndurance: false, length: 1 },
   { name: 'Long Endurance 8 subpacks', longEndurance: true, length: 1.25 },
   { name: 'Long Endurance 10 subpacks', longEndurance: true, length: 1.5 },
   { name: 'Long Endurance 12 subpacks', longEndurance: true, length: 1.75 },

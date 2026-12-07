@@ -713,37 +713,26 @@
   overscroll-behavior: auto;
 }
 
-/* battery: supported packs; hovering a long-endurance pack stretches the battery along
-   its length (×1.25 … ×2 of the 6S16P). In the iso drawing that axis runs at 32.6°. */
+/* battery: long-endurance packs lengthen it (see Stretch in PartsApp.tsx) */
 .pa-part {
   transform-box: fill-box;
   transform-origin: center;
 }
-.pa-part[data-part='battery'] {
-  /* front (lower-right) end stays put, so the pack lengthens away from its label */
-  transform-origin: 88% 88%;
-  transition:
-    transform 0.35s var(--ease),
-    opacity 0.25s var(--ease);
-}
-.pa-part.grow,
-.pa-hero.battery.grow .pa-thumb {
-  transform: rotate(32.6deg) scaleX(var(--len, 1)) rotate(-32.6deg);
+.pa-stretch {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transition: transform 0.35s var(--ease);
 }
 .pa-hero.battery,
 .pa-root.compact .pa-hero.battery {
-  padding: 30px 0 26px;
+  padding: 14px 0;
 }
 .pa-hero.battery .pa-thumb,
 .pa-root.compact .pa-hero.battery .pa-thumb,
 .pa-root.compact.tall .pa-hero.battery .pa-thumb {
-  height: 56px;
-  width: 42%;
+  height: 120px;
+  width: 100%;
   margin: 0 auto;
-  overflow: visible;
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform 0.35s var(--ease);
 }
 .pa-list {
   margin: 0;
