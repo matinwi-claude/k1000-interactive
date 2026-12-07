@@ -853,7 +853,6 @@ const SPECS: Record<string, SpecSheet> = {
       ['Weight', '750g'],
       ['Cameras', 'EO, LWIR'],
       ['Power', '15W average, 75W peak consumption. 24VDC regulated input'],
-      ['Laser', 'Laser Pointer'],
     ],
   },
   atne: { group: 'Payload', material: 'Aluminum' },
