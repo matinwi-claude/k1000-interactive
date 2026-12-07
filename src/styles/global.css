@@ -1854,3 +1854,35 @@ input[type='range']::-moz-range-thumb {
   overflow: hidden;
   clip: rect(0 0 0 0);
 }
+
+/* bullet-point spec values (e.g. Capabilities): label above, full-width list */
+.k-insp-facts > .k-insp-list {
+  display: grid;
+  gap: 6px;
+}
+.k-insp-list dd {
+  display: block;
+  text-align: left;
+}
+.k-insp-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 5px;
+}
+.k-insp-list li {
+  position: relative;
+  padding-left: 12px;
+  line-height: 1.45;
+}
+.k-insp-list li::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 0.6em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+}

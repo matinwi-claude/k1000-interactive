@@ -781,3 +781,19 @@
 .pa-summary dd {
   color: var(--pa-dim);
 }
+
+/* bullet-point spec values (e.g. Capabilities) */
+.pa-bullets li {
+  position: relative;
+  padding-left: 12px;
+}
+.pa-bullets li::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 0.62em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--pa-hi);
+}

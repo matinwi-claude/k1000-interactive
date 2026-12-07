@@ -34,12 +34,25 @@ export function ComponentInspector() {
             <dd>{spec.summary}</dd>
           </div>
         )}
-        {spec.extra?.map(([k, v]) => (
-          <div key={k}>
-            <dt>{k}</dt>
-            <dd>{v}</dd>
-          </div>
-        ))}
+        {spec.extra?.map(([k, v]) =>
+          Array.isArray(v) ? (
+            <div key={k} className="k-insp-list">
+              <dt>{k}</dt>
+              <dd>
+                <ul>
+                  {v.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          ) : (
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ),
+        )}
       </dl>
     </aside>
   );

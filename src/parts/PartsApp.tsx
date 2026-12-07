@@ -607,7 +607,17 @@ function ItemsPanel({
             {specSheet(selected).extra?.map(([k, v]) => (
               <div key={k}>
                 <dt>{k}</dt>
-                <dd>{v}</dd>
+                <dd>
+                  {Array.isArray(v) ? (
+                    <ul className="pa-list pa-bullets">
+                      {v.map((x) => (
+                        <li key={x}>{x}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    v
+                  )}
+                </dd>
               </div>
             ))}
             {!!RADIO_WAVEFORMS[selected]?.length && (

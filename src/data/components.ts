@@ -64,8 +64,8 @@ export interface SpecSheet {
   material: string;
   /** short description, shown under the group / type line */
   summary?: string;
-  /** extra rows for the specifications panel */
-  extra?: [string, string][];
+  /** extra rows for the specifications panel (a list value renders as bullet points) */
+  extra?: [string, string | string[]][];
 }
 
 export interface Category {
@@ -857,7 +857,17 @@ const SPECS: Record<string, SpecSheet> = {
     ],
   },
   atne: { group: 'Payload', material: 'Aluminum' },
-  starlink: { group: 'Payload', material: 'Aluminum' },
+  starlink: {
+    group: 'Payload',
+    material: 'Aluminum',
+    summary: 'Designed to meet diverse mission requirements, Starshield satellites are capable of integrating a wide variety of payloads, offering unique versatility to users.',
+    extra: [
+      [
+        'Capabilities',
+        ['Delivers processed data directly to the user.', 'Assures global communications to government users.', 'Satellite buses support the most demanding payload missions.'],
+      ],
+    ],
+  },
   sar: { group: 'Payload', material: 'Aluminum' },
   mod: { group: 'Payload', material: 'Aluminum' },
   'asi-snitch': { group: 'Payload', material: 'Composite' },
