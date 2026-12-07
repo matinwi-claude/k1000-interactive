@@ -75,5 +75,6 @@ export const LAYOUT_2D: Record<string, Place> = {
   starlink: { screen: [1.97, -1.15], scale: 0.87 },
   silvus: { screen: [2.44, -1.15], scale: 2.76 },
   'silvus-4400': { screen: [2.91, -1.15], scale: 2.58 },
+  tw880: { screen: [3.38, -1.15], scale: 1.45 },
 };
 

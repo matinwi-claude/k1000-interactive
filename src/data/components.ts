@@ -787,6 +787,24 @@ export const COMPONENTS: DroneComponent[] = [
     atlasOnly: true,
   },
   {
+    id: 'tw880',
+    name: 'TW880',
+    category: 'communications',
+    system: 'Communications',
+    type: '2x TW880 Radio Configuration',
+    partNumber: 'K1-COM-T01',
+    description: 'Two TW880 radios in a vented enclosure.',
+    position: [0, 0.01, 0],
+    location: 'Communications',
+    relatedComponents: [],
+    status: 'operational',
+    illustrativeSpecifications: [],
+    layer: 'internal',
+    explode: [0, 0, 0],
+    explodeDelay: 0,
+    atlasOnly: true,
+  },
+  {
     id: 'silvus',
     name: 'Silvus 4200',
     category: 'communications',
@@ -872,6 +890,7 @@ const SPECS: Record<string, SpecSheet> = {
   'asi-snitch': { group: 'Payload', material: 'Composite' },
   silvus: { group: 'Feature', material: 'Aluminum' },
   'silvus-4400': { group: 'Feature', material: 'Aluminum' },
+  tw880: { group: 'Feature', material: 'Aluminum' },
 };
 export const specSheet = (id: string): SpecSheet => SPECS[id] ?? { group: 'Airframe', material: CF };
 

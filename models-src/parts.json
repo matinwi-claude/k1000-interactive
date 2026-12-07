@@ -718,6 +718,27 @@
       }
     },
     {
+      "file": "tw880-radio.stl",
+      "units": "mm",
+      "axes": [
+        "x",
+        "z",
+        "-y"
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "atlasOnly": true,
+      "keep": 0.25,
+      "$comment": "2x TW880 radio configuration (enclosure with two radios): drawn in the 2D atlas only. Pre-decimated from the supplied 632k-triangle STL.",
+      "default": {
+        "id": "tw880",
+        "material": "grey"
+      }
+    },
+    {
       "file": "starlink.stl",
       "units": "mm",
       "axes": [
