@@ -11,29 +11,9 @@
  * K1000ULE product page. Everything else is an ILLUSTRATIVE placeholder for
  * visualization purposes and is not an official K1000ULE specification.
  */
-import {
-  BOOM,
-  BOOM_Y,
-  ENVELOPE,
-  FUSELAGE,
-  LIFT_LAYOUT,
-  LIFT_PROP_Y,
-  MOTOR_BASE_Y,
-  LIFT,
-  TAIL,
-  WING,
-  pad,
-  wingY,
-  type Vec3,
-} from './layout';
+import { BOOM, BOOM_Y, ENVELOPE, FUSELAGE, LIFT_LAYOUT, LIFT_PROP_Y, MOTOR_BASE_Y, LIFT, TAIL, WING, pad, wingY, type Vec3 } from './layout';
 
-export type CategoryId =
-  | 'airframe'
-  | 'propulsion'
-  | 'power'
-  | 'sensors'
-  | 'payload'
-  | 'communications';
+export type CategoryId = 'airframe' | 'propulsion' | 'power' | 'sensors' | 'payload' | 'communications';
 
 export type Status = 'operational' | 'attention' | 'standby';
 
@@ -102,13 +82,14 @@ export const CATEGORIES: Category[] = [
 ];
 
 /** Battery packs the aircraft supports (shown in the battery's specifications on the 2D parts atlas). */
-export const BATTERY_PACKS: { name: string; longEndurance: boolean }[] = [
-  { name: 'Standard 6S16P', longEndurance: false },
-  { name: 'Standard 6S10P', longEndurance: false },
-  { name: 'Long Endurance 14 subpacks', longEndurance: true },
-  { name: 'Long Endurance 12 subpacks', longEndurance: true },
-  { name: 'Long Endurance 10 subpacks', longEndurance: true },
-  { name: 'Long Endurance 8 subpacks', longEndurance: true },
+/** Supported battery packs. `length` is relative to the drawn 6S16P battery (shown when a long-endurance pack is hovered). */
+export const BATTERY_PACKS: { name: string; longEndurance: boolean; length: number }[] = [
+  { name: 'Standard 6S16P', longEndurance: false, length: 1 },
+  { name: 'Standard 6S10P', longEndurance: false, length: 1 },
+  { name: 'Long Endurance 8 subpacks', longEndurance: true, length: 1.25 },
+  { name: 'Long Endurance 10 subpacks', longEndurance: true, length: 1.5 },
+  { name: 'Long Endurance 12 subpacks', longEndurance: true, length: 1.75 },
+  { name: 'Long Endurance 14 subpacks', longEndurance: true, length: 2 },
 ];
 
 /** Waveforms supported by each radio (shown under "Waveforms" in its specifications). */
@@ -198,8 +179,7 @@ const boom = (side: 1 | -1): DroneComponent => ({
   system: 'Airframe Structure',
   type: 'VTOL Pod',
   partNumber: side > 0 ? 'K1-AFR-B01' : 'K1-AFR-B02',
-  description:
-    'Slender composite VTOL pod hung beneath the wing on a faired pylon. Carries a forward and an aft lift motor and houses their speed controllers.',
+  description: 'Slender composite VTOL pod hung beneath the wing on a faired pylon. Carries a forward and an aft lift motor and houses their speed controllers.',
   position: [side * BOOM.x, BOOM_Y, (BOOM.frontZ + BOOM.rearZ) / 2],
   location: `${side > 0 ? 'Port' : 'Starboard'} wing · ${Math.round(BOOM.x * 1000)} mm from centreline (illustrative)`,
   relatedComponents: side > 0 ? ['lift-motor-02', 'lift-motor-03', 'wing-port'] : ['lift-motor-01', 'lift-motor-04', 'wing-starboard'],
@@ -212,8 +192,7 @@ const boom = (side: 1 | -1): DroneComponent => ({
   layer: 'exterior',
   explode: [side * 0.1, -0.34, 0],
   explodeDelay: 0.14,
-  hiddenNote:
-    side < 0 ? 'Serial plate on the underside of the boom, just aft of the pylon. Zoom in closely — the etching is a few millimetres tall.' : undefined,
+  hiddenNote: side < 0 ? 'Serial plate on the underside of the boom, just aft of the pylon. Zoom in closely — the etching is a few millimetres tall.' : undefined,
 });
 
 /** 50 mm wing section the VTOL pod mounts to: part of the pod (explodes and dissolves with it). */
@@ -267,8 +246,7 @@ const wingCenter: DroneComponent = {
   system: 'Airframe Structure',
   type: 'Wing Center Section',
   partNumber: 'K1-AFR-W00',
-  description:
-    'Center section of the three-piece wing. Sits on the fuselage pod, carries both lift booms on faired pylons, and receives the outer panels at its ends.',
+  description: 'Center section of the three-piece wing. Sits on the fuselage pod, carries both lift booms on faired pylons, and receives the outer panels at its ends.',
   position: [0, 0.12, 0.07],
   location: 'Above fuselage · between the booms',
   relatedComponents: ['fuselage', 'wing-port', 'wing-starboard', 'boom-port', 'boom-starboard', 'wing-spar'],
@@ -291,7 +269,7 @@ const aileron = (side: 1 | -1): DroneComponent => ({
   type: 'Control Surface',
   partNumber: side > 0 ? 'K1-AFR-C01' : 'K1-AFR-C02',
   description: 'Outboard trailing-edge control surface for roll control in fixed-wing flight, driven by a servo buried in the wing.',
-  position: [side * (WING.aileron.inner + WING.aileron.outer) / 2, 0.145, WING.teZ + 0.035],
+  position: [(side * (WING.aileron.inner + WING.aileron.outer)) / 2, 0.145, WING.teZ + 0.035],
   location: `${side > 0 ? 'Port' : 'Starboard'} wing · outboard trailing edge`,
   relatedComponents: [side > 0 ? 'wing-port' : 'wing-starboard'],
   status: 'operational',
@@ -341,8 +319,7 @@ export const COMPONENTS: DroneComponent[] = [
     system: 'Airframe Structure',
     type: 'Primary Wing Structure',
     partNumber: 'K1-AFR-S01',
-    description:
-      'Carbon tube spar running through both wing panels with lightweight ribs. Carries flight loads, the lift booms, and the solar array wiring.',
+    description: 'Carbon tube spar running through both wing panels with lightweight ribs. Carries flight loads, the lift booms, and the solar array wiring.',
     position: [0, wingRootY, 0.17],
     location: 'Inside wing · ~25 % chord',
     relatedComponents: ['wing-port', 'wing-starboard', 'boom-port', 'boom-starboard'],
@@ -403,9 +380,7 @@ export const COMPONENTS: DroneComponent[] = [
     location: 'Tail · top of fin',
     relatedComponents: ['elevator', 'tail-boom'],
     status: 'operational',
-    illustrativeSpecifications: [
-      { label: 'Span', value: `${Math.round(TAIL.stabHalfSpan * 2000)} mm` },
-    ],
+    illustrativeSpecifications: [{ label: 'Span', value: `${Math.round(TAIL.stabHalfSpan * 2000)} mm` }],
     layer: 'structure',
     explode: [0, 0.4, -0.55],
     explodeDelay: 0.18,
@@ -443,7 +418,10 @@ export const COMPONENTS: DroneComponent[] = [
     location: 'Fuselage · forward top',
     relatedComponents: ['fuselage'],
     status: 'operational',
-    illustrativeSpecifications: [{ label: 'Fasteners', value: '4× captive quarter-turn (illustrative)' }, { label: 'Shape', value: 'Full-length canopy (from CAD exploded view)' }],
+    illustrativeSpecifications: [
+      { label: 'Fasteners', value: '4× captive quarter-turn (illustrative)' },
+      { label: 'Shape', value: 'Full-length canopy (from CAD exploded view)' },
+    ],
     layer: 'exterior',
     explode: [0, 0.42, 0.05],
     explodeDelay: 0.02,
@@ -546,10 +524,7 @@ export const COMPONENTS: DroneComponent[] = [
     location: 'Starboard wing · upper surface',
     relatedComponents: ['wing-starboard', 'solar-port'],
     status: 'operational',
-    illustrativeSpecifications: [
-      P('Function', 'In-flight solar recharge'),
-      { label: 'Panels', value: '8 per wing (counted from imagery)' },
-    ],
+    illustrativeSpecifications: [P('Function', 'In-flight solar recharge'), { label: 'Panels', value: '8 per wing (counted from imagery)' }],
     layer: 'structure',
     explode: [-0.55, 0.62, 0],
     explodeDelay: 0.0,
@@ -692,10 +667,7 @@ export const COMPONENTS: DroneComponent[] = [
     location: 'Fuselage · belly payload bay',
     relatedComponents: ['fuselage'],
     status: 'operational',
-    illustrativeSpecifications: [
-      P('Missions', 'FMV ISR, SAR, GEOINT (among supported missions)'),
-      { label: 'Model', value: 'HD40' },
-    ],
+    illustrativeSpecifications: [P('Missions', 'FMV ISR, SAR, GEOINT (among supported missions)'), { label: 'Model', value: 'HD40' }],
     layer: 'structure',
     explode: [0, -0.45, 0],
     explodeDelay: 0.3,
@@ -830,7 +802,6 @@ export const COMPONENTS: DroneComponent[] = [
     explodeDelay: 0,
     atlasOnly: true,
   },
-
 ];
 
 const CF = 'Carbon fiber';
@@ -910,7 +881,13 @@ for (const c of COMPONENTS) {
 }
 
 /** Parts that dissolve away in the fixed-wing configuration. */
-export const VTOL_ONLY = new Set(['boom-port', 'boom-starboard', 'pod-segment-port', 'pod-segment-starboard', ...LIFT_LAYOUT.flatMap((a) => [`lift-motor-${pad(a.index)}`, `lift-prop-${pad(a.index)}`])]);
+export const VTOL_ONLY = new Set([
+  'boom-port',
+  'boom-starboard',
+  'pod-segment-port',
+  'pod-segment-starboard',
+  ...LIFT_LAYOUT.flatMap((a) => [`lift-motor-${pad(a.index)}`, `lift-prop-${pad(a.index)}`]),
+]);
 
 export const COMPONENT_MAP: Record<string, DroneComponent> = Object.fromEntries(COMPONENTS.map((c) => [c.id, c]));
 

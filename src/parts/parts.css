@@ -78,7 +78,9 @@
   stroke-width: 1.15px;
   stroke-linejoin: round;
   stroke-linecap: round;
-  transition: stroke 0.2s, stroke-width 0.2s;
+  transition:
+    stroke 0.2s,
+    stroke-width 0.2s;
 }
 .pa-detail {
   fill: none;
@@ -143,7 +145,9 @@
   white-space: nowrap;
   color: var(--pa-text);
   text-align: left;
-  transition: opacity 0.25s, color 0.2s;
+  transition:
+    opacity 0.25s,
+    color 0.2s;
 }
 .pa-label.middle {
   transform: translateX(-50%);
@@ -258,7 +262,10 @@
   font: 9.5px var(--sans);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  transition: border-color 0.2s, color 0.2s, background 0.2s;
+  transition:
+    border-color 0.2s,
+    color 0.2s,
+    background 0.2s;
 }
 .pa-legend button i {
   margin-left: 7px;
@@ -373,7 +380,9 @@
   border: 1px solid var(--pa-line);
   background: color-mix(in srgb, var(--pa-chip) 60%, transparent);
   color: var(--pa-text);
-  transition: border-color 0.2s, background 0.2s;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
 }
 .pa-card:hover,
 .pa-card:focus-visible {
@@ -628,7 +637,11 @@
   }
 }
 .pa-ease-labels .pa-label {
-  transition: left 0.45s var(--ease), top 0.45s var(--ease), opacity 0.25s, color 0.2s;
+  transition:
+    left 0.45s var(--ease),
+    top 0.45s var(--ease),
+    opacity 0.25s,
+    color 0.2s;
 }
 .pa-root.compact .pa-label.group b {
   font-size: 10px;
@@ -700,37 +713,37 @@
   overscroll-behavior: auto;
 }
 
-/* battery: supported packs; hovering a long-endurance pack enlarges the battery by 2/3 */
+/* battery: supported packs; hovering a long-endurance pack stretches the battery along
+   its length (×1.25 … ×2 of the 6S16P). In the iso drawing that axis runs at 32.6°. */
 .pa-part {
   transform-box: fill-box;
   transform-origin: center;
 }
-.pa-part.grow {
-  /* grows upward from its base, clear of its label */
-  transform-origin: center bottom;
-  transform: scale(1.6667);
-  transition: transform 0.35s var(--ease), opacity 0.25s var(--ease);
-}
 .pa-part[data-part='battery'] {
-  transform-origin: center bottom;
-  transition: transform 0.35s var(--ease), opacity 0.25s var(--ease);
+  /* front (lower-right) end stays put, so the pack lengthens away from its label */
+  transform-origin: 88% 88%;
+  transition:
+    transform 0.35s var(--ease),
+    opacity 0.25s var(--ease);
+}
+.pa-part.grow,
+.pa-hero.battery.grow .pa-thumb {
+  transform: rotate(32.6deg) scaleX(var(--len, 1)) rotate(-32.6deg);
 }
 .pa-hero.battery,
 .pa-root.compact .pa-hero.battery {
-  padding: 34px 0 30px;
+  padding: 30px 0 26px;
 }
 .pa-hero.battery .pa-thumb,
 .pa-root.compact .pa-hero.battery .pa-thumb,
 .pa-root.compact.tall .pa-hero.battery .pa-thumb {
-  height: 80px;
-  width: 60%;
+  height: 56px;
+  width: 42%;
   margin: 0 auto;
   overflow: visible;
   transform-box: fill-box;
+  transform-origin: center;
   transition: transform 0.35s var(--ease);
-}
-.pa-hero.battery.grow .pa-thumb {
-  transform: scale(1.6667);
 }
 .pa-list {
   margin: 0;

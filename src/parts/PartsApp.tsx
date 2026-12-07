@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { LABELS, type AtlasLabel } from './labels';
 import { AIRCRAFT, BATTERY_PACKS, CATEGORIES, COMPONENT_MAP, RADIO_WAVEFORMS, type CategoryId } from '../data/components';
 import { BUILD_PAYLOADS } from '../data/build';
@@ -61,18 +61,18 @@ interface Pin {
 type PartState = '' | 'hi' | 'sel' | 'dim';
 
 /** One component of the drawing. */
-const PartShape = memo(function PartShape({ p, state, dotR, delay, grow }: { p: Part; state: PartState; dotR: number; delay: number; grow?: boolean }) {
+const PartShape = memo(function PartShape({ p, state, dotR, delay, grow = 1 }: { p: Part; state: PartState; dotR: number; delay: number; grow?: number }) {
   const c = COMPONENT_MAP[p.id];
   const small = p.box ? Math.max(p.box[2] - p.box[0], p.box[3] - p.box[1]) < 26 : true;
   return (
     <g
-      className={`pa-part ${state} ${grow ? 'grow' : ''}`}
+      className={`pa-part ${state} ${grow !== 1 ? 'grow' : ''}`}
       data-part={p.id}
       tabIndex={0}
       role="button"
       aria-label={c.name}
       aria-pressed={state === 'sel'}
-      style={{ animationDelay: `${delay}s` }}
+      style={{ animationDelay: `${delay}s`, ...(p.id === 'battery' ? ({ '--len': grow } as CSSProperties) : null) }}
     >
       {p.region && <path className="pa-fill" d={p.region} />}
       {p.dd && <path className="pa-detail" d={p.dd} />}
@@ -126,8 +126,8 @@ export function PartsApp({ art, payloadArt }: { art: LineArt; payloadArt: LineAr
   const [view, setView] = useState<View>({ k: 1, x: 0, y: 0 });
   const [selected, setSelected] = useState<string | null>(opt.component && HAS_SPECS.has(opt.component) ? opt.component : null);
   const [pin, setPin] = useState<Pin | null>(null);
-  /** hovering a long-endurance pack in the battery's specs enlarges the battery by 2/3 */
-  const [grow, setGrow] = useState(false);
+  /** hovering a long-endurance pack in the battery's specs lengthens the battery (×1.25 … ×2) */
+  const [grow, setGrow] = useState(1);
   const [hoverPart, setHoverPart] = useState<string | null>(null);
   const [hoverGroup, setHoverGroup] = useState<string[] | null>(null);
   const [filter, setFilter] = useState<CategoryId | null>(opt.category);
@@ -401,7 +401,7 @@ export function PartsApp({ art, payloadArt }: { art: LineArt; payloadArt: LineAr
   const rootStyle = {
     ...(opt.accent ? { '--pa-hi': opt.accent } : {}),
     ...(opt.ink ? { '--pa-ink': opt.ink } : {}),
-  } as React.CSSProperties;
+  } as CSSProperties;
   const tipC = tip ? COMPONENT_MAP[tip.id] : null;
   const pinXY = pin ? toScreen(pin.at) : null;
 
@@ -433,7 +433,7 @@ export function PartsApp({ art, payloadArt }: { art: LineArt; payloadArt: LineAr
         <svg className="pa-svg" width={size.w} height={size.h} role="group" aria-label={`${AIRCRAFT.name} exploded parts drawing`}>
           <g className={gesturing ? '' : 'pa-ease'} style={{ transform: `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${s.toFixed(5)})` }}>
             {PARTS.map((p) => (
-              <PartShape key={p.id} p={p} state={states[p.id]} dotR={12 / s} delay={delays[p.id]} grow={p.id === 'battery' && grow} />
+              <PartShape key={p.id} p={p} state={states[p.id]} dotR={12 / s} delay={delays[p.id]} grow={p.id === 'battery' ? grow : 1} />
             ))}
           </g>
         </svg>
@@ -524,14 +524,14 @@ function ItemsPanel({
   compact: boolean;
   onSelect: (id: string | null) => void;
   onStep: (d: 1 | -1) => void;
-  onGrow: (on: boolean) => void;
+  onGrow: (len: number) => void;
 }) {
-  const [heroGrow, setHeroGrow] = useState(false);
-  const growOn = (on: boolean) => {
-    setHeroGrow(on);
-    onGrow(on);
+  const [heroGrow, setHeroGrow] = useState(1);
+  const growOn = (len: number) => {
+    setHeroGrow(len);
+    onGrow(len);
   };
-  useEffect(() => () => onGrow(false), [selected, onGrow]);
+  useEffect(() => () => onGrow(1), [selected, onGrow]);
   const list = useRef<HTMLDivElement>(null);
   const c = selected ? COMPONENT_MAP[selected] : null;
   // keep the list where it was when coming back from a specs view
@@ -559,7 +559,7 @@ function ItemsPanel({
           </button>
         </header>
         <div className="pa-body">
-          <div className={`pa-hero ${selected === 'battery' ? 'battery' : ''} ${heroGrow ? 'grow' : ''}`}>
+          <div className={`pa-hero ${selected === 'battery' ? 'battery' : ''} ${heroGrow !== 1 ? 'grow' : ''}`} style={{ '--len': heroGrow } as CSSProperties}>
             <Thumb p={thumbs[selected]} />
           </div>
           <dl className="pa-specs">
@@ -578,10 +578,10 @@ function ItemsPanel({
                           key={b.name}
                           className="long"
                           tabIndex={0}
-                          onPointerEnter={(e) => e.pointerType === 'mouse' && growOn(true)}
-                          onPointerLeave={(e) => e.pointerType === 'mouse' && growOn(false)}
-                          onFocus={() => growOn(true)}
-                          onBlur={() => growOn(false)}
+                          onPointerEnter={(e) => e.pointerType === 'mouse' && growOn(b.length)}
+                          onPointerLeave={(e) => e.pointerType === 'mouse' && growOn(1)}
+                          onFocus={() => growOn(b.length)}
+                          onBlur={() => growOn(1)}
                         >
                           {b.name}
                         </li>
