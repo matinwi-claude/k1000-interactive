@@ -62,6 +62,8 @@ export type SpecGroup = 'Airframe' | 'Payload' | 'Sensor' | 'Propulsion' | 'Feat
 export interface SpecSheet {
   group: SpecGroup;
   material: string;
+  /** short description, shown under the group / type line */
+  summary?: string;
   /** extra rows for the specifications panel */
   extra?: [string, string][];
 }
@@ -842,7 +844,18 @@ const SPECS: Record<string, SpecSheet> = {
   'pitot-tail': { group: 'Sensor', material: 'Aluminum' },
   gps: { group: 'Sensor', material: 'Plastic' },
   pitot: { group: 'Sensor', material: 'Aluminum probe · 3D-printed cover' },
-  'eo-ir': { group: 'Payload', material: 'Aluminum' },
+  'eo-ir': {
+    group: 'Payload',
+    material: 'Aluminum',
+    summary: 'Multi sensor system with dual visible cameras for 180x zoom and situational awareness and HD LWIR',
+    extra: [
+      ['Size', '102 x 152mm'],
+      ['Weight', '750g'],
+      ['Cameras', 'EO, LWIR'],
+      ['Power', '15W average, 75W peak consumption. 24VDC regulated input'],
+      ['Laser', 'Laser Pointer'],
+    ],
+  },
   atne: { group: 'Payload', material: 'Aluminum' },
   starlink: { group: 'Payload', material: 'Aluminum' },
   sar: { group: 'Payload', material: 'Aluminum' },

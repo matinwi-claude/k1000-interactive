@@ -841,6 +841,7 @@ kbd {
   text-transform: uppercase;
 }
 .k-insp-facts dd {
+  min-width: 0;
   margin: 0;
   font-size: 11px;
   color: var(--text-hi);
@@ -1837,4 +1838,19 @@ input[type='range']::-moz-range-thumb {
   .k-preview-art {
     height: 120px;
   }
+}
+
+/* short description under the Group line: full width, left aligned */
+.k-insp-facts > .k-insp-summary dd {
+  display: block;
+  text-align: left;
+  line-height: 1.5;
+  color: var(--dim);
+}
+.k-insp-summary dt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
 }

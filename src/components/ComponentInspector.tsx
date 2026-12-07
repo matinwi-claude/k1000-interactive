@@ -28,6 +28,12 @@ export function ComponentInspector() {
           <dt>Group</dt>
           <dd>{spec.group}</dd>
         </div>
+        {spec.summary && (
+          <div className="k-insp-summary">
+            <dt>Description</dt>
+            <dd>{spec.summary}</dd>
+          </div>
+        )}
         {spec.extra?.map(([k, v]) => (
           <div key={k}>
             <dt>{k}</dt>

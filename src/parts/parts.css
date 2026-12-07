@@ -764,3 +764,20 @@
 .pa-root.compact .pa-specs > div {
   align-content: start;
 }
+
+/* short description under the Type line: full width, no visible label */
+.pa-specs > .pa-summary,
+.pa-root.compact .pa-specs > .pa-summary {
+  grid-template-columns: 1fr;
+}
+.pa-summary dt,
+.k-insp-summary dt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.pa-summary dd {
+  color: var(--pa-dim);
+}

@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { LABELS, type AtlasLabel } from './labels';
-import { AIRCRAFT, BATTERY_PACKS, CATEGORIES, COMPONENT_MAP, RADIO_WAVEFORMS, type CategoryId } from '../data/components';
+import { AIRCRAFT, BATTERY_PACKS, CATEGORIES, COMPONENT_MAP, RADIO_WAVEFORMS, specSheet, type CategoryId } from '../data/components';
 import { BUILD_PAYLOADS } from '../data/build';
 import { IconClose } from '../components/Icons';
 
@@ -598,6 +598,18 @@ function ItemsPanel({
                 <dd>{ITEM_KIND[selected] === 'radio' ? 'Radio' : 'Payload'}</dd>
               </div>
             )}
+            {specSheet(selected).summary && (
+              <div className="pa-summary">
+                <dt>Description</dt>
+                <dd>{specSheet(selected).summary}</dd>
+              </div>
+            )}
+            {specSheet(selected).extra?.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
             {!!RADIO_WAVEFORMS[selected]?.length && (
               <div>
                 <dt>Waveforms</dt>
