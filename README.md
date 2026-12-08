@@ -15,15 +15,29 @@ npm run build            # typecheck + production build → dist/
 npm run preview:worker   # build, then run the real Worker + static assets locally (wrangler dev)
 ```
 
-## Password for the 3D viewer
+## Signing in to the 3D viewer
 
-The 2D parts atlas (`/parts`) is public. The 3D viewer and its model file need a password: the browser shows its own login prompt (any user name, unless `VIEWER_USER` is set). Set the password once as a Worker secret — until it is set, the 3D viewer answers with a "password has not been set" page:
+The 2D parts atlas (`/parts`) is public. The 3D viewer and its model file need signing in, on a sign-in page at `/signin`:
 
-```bash
-npx wrangler secret put VIEWER_PASSWORD
-```
+1. **Work email.** The person enters their Kraus Hamdani email address. Only addresses on `ALLOWED_EMAIL_DOMAINS` (`wrangler.toml`, default `khaero.com`) are accepted. A 6-digit code is emailed to them and is valid for 10 minutes.
+2. **Code and password.** They enter the code and the viewer password (`VIEWER_PASSWORD`).
 
-Run the same command again to change it. If the site is a Cloudflare **Pages** project, `functions/_middleware.ts` applies the same gate: add `VIEWER_PASSWORD` under the project's Settings → Variables and Secrets, as an encrypted (secret) value. Locally, put `VIEWER_PASSWORD=...` in a `.dev.vars` file (git-ignored) for `npm run preview:worker`.
+They then stay signed in for 7 days on that browser. `/auth/signout` signs out. Changing `VIEWER_PASSWORD` signs everyone out.
+
+**Setup (once):**
+
+| Setting | Where | What |
+| --- | --- | --- |
+| `VIEWER_PASSWORD` | Secret | The viewer password. Until it is set, the 3D viewer shows "password has not been set". |
+| `RESEND_API_KEY` | Secret | API key from [resend.com](https://resend.com), the service that sends the code emails. Add and verify the `khaero.com` domain there first (it gives DNS records to add). |
+| `EMAIL_FROM` | `wrangler.toml` | The sender, e.g. `K1000 Viewer <viewer@khaero.com>`. Must be on the domain verified in Resend. |
+| `ALLOWED_EMAIL_DOMAINS` | `wrangler.toml` | Email domains that may sign in, space separated. |
+
+Set secrets in the Cloudflare dashboard (Workers & Pages → the project → Settings → Variables and Secrets, type **Secret**) or with `npx wrangler secret put RESEND_API_KEY`. On a Pages project, `functions/_middleware.ts` applies the same sign-in; set the same values under Settings → Variables and Secrets.
+
+Locally, put `VIEWER_PASSWORD=...` in a `.dev.vars` file (git-ignored) and run `npm run preview:worker`. Without `RESEND_API_KEY`, the code is printed in the terminal instead of emailed (only on localhost).
+
+**Embedding the 3D viewer:** the sign-in cookie is only sent inside another site's iframe when the viewer is on the same site, e.g. `viewer.khaero.com` embedded on `www.khaero.com`. The public 2D atlas embeds anywhere on `EMBED_ORIGINS` without signing in.
 
 ## Deploy to Cloudflare
 
@@ -56,7 +70,7 @@ Use `<div data-k1000="parts"></div>` instead to embed the **2D parts atlas**: an
 
 The embedded viewer doesn't take over the host page's scrolling, loads lazily, pauses while off-screen, and can be controlled from the host page (`viewer.select('eo-ir')`, `viewer.explode(1)`, …). See **[EMBED.md](EMBED.md)** for options, the API, events and allowed-domain settings, and `/embed-demo.html` for a live example.
 
-**Only your own website can embed it.** Browsers refuse to show the viewer or the parts atlas inside any site not listed in `EMBED_ORIGINS` (`wrangler.toml`, default `https://www.khaero.com https://khaero.com`). To allow another domain (a staging or builder preview domain, for example), add it there, separated by spaces, and redeploy; on a Pages project set `EMBED_ORIGINS` under Settings → Variables and Secrets instead. The embed code itself is only shown inside the password-protected 3D viewer (rail → EMBED).
+**Only your own website can embed it.** Browsers refuse to show the viewer or the parts atlas inside any site not listed in `EMBED_ORIGINS` (`wrangler.toml`, default `https://www.khaero.com https://khaero.com`). To allow another domain (a staging or builder preview domain, for example), add it there, separated by spaces, and redeploy; on a Pages project set `EMBED_ORIGINS` under Settings → Variables and Secrets instead. The embed code itself is only shown inside the signed-in 3D viewer (rail → EMBED).
 
 ## Using the real K1000ULE model
 

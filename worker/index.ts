@@ -3,10 +3,10 @@
  *
  * Every request runs through this script first (run_worker_first in wrangler.toml).
  * The 2D parts atlas and the shared static files are public; everything else — the 3D
- * viewer page and the CAD model it loads — sits behind a browser login prompt (HTTP Basic
- * auth). The password is a Worker secret: `npx wrangler secret put VIEWER_PASSWORD`.
+ * viewer page and the CAD model it loads — needs signing in (see worker/auth.ts): a one-time
+ * code emailed to a Kraus Hamdani address, plus the VIEWER_PASSWORD secret.
  */
-import { authorised, embedPolicy, isPublic, loginPrompt, privateCopy, type AuthEnv } from './auth';
+import { gate, type AuthEnv } from './auth';
 
 interface Env extends AuthEnv {
   ASSETS: Fetcher;
@@ -37,8 +37,6 @@ export default {
     if (url.pathname.startsWith('/api/')) {
       return new Response(JSON.stringify({ error: 'not found' }), { status: 404, headers: { 'content-type': 'application/json' } });
     }
-    if (isPublic(url.pathname)) return embedPolicy(await env.ASSETS.fetch(request), env);
-    if (!(await authorised(request, env))) return loginPrompt(!!env.VIEWER_PASSWORD);
-    return embedPolicy(privateCopy(await env.ASSETS.fetch(request), url.pathname), env);
+    return gate(request, env, () => env.ASSETS.fetch(request));
   },
 } satisfies ExportedHandler<Env>;

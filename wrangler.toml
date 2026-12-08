@@ -1,7 +1,10 @@
 # Cloudflare Worker + Static Assets.
 # `wrangler deploy` runs the Vite build (see [build]) and uploads ./dist as static
-# assets. The Worker runs first for every request: the 3D viewer is password protected
-# (set it with `npx wrangler secret put VIEWER_PASSWORD`); the 2D parts atlas is public.
+# assets. The Worker runs first for every request: the 3D viewer needs signing in (an emailed
+# one-time code to a Kraus Hamdani address, plus the viewer password); the 2D parts atlas is public.
+# Secrets (set in the Cloudflare dashboard or with `npx wrangler secret put NAME`):
+#   VIEWER_PASSWORD  the viewer password
+#   RESEND_API_KEY   API key from resend.com, which sends the sign-in code emails
 name = "k1000interactive"
 main = "worker/index.ts"
 compatibility_date = "2026-09-01"
@@ -21,3 +24,7 @@ enabled = true
 [vars]
 # Websites allowed to embed the viewer and the parts atlas (iframe / embed.js). Every other site is refused.
 EMBED_ORIGINS = "https://www.khaero.com https://khaero.com"
+# Email domains that may sign in to the 3D viewer.
+ALLOWED_EMAIL_DOMAINS = "khaero.com"
+# Sender of the sign-in code emails. Its domain must be verified in Resend.
+EMAIL_FROM = "K1000 Viewer <viewer@khaero.com>"
