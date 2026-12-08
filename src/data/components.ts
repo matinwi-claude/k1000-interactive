@@ -805,6 +805,24 @@ export const COMPONENTS: DroneComponent[] = [
     atlasOnly: true,
   },
   {
+    id: 'mpu5',
+    name: 'MPU5',
+    category: 'communications',
+    system: 'Communications',
+    type: 'MPU5 Embedded Radio Module',
+    partNumber: 'K1-COM-M01',
+    description: 'MPU5 131354-001 embedded radio module.',
+    position: [0, 0.01, 0],
+    location: 'Communications',
+    relatedComponents: [],
+    status: 'operational',
+    illustrativeSpecifications: [],
+    layer: 'internal',
+    explode: [0, 0, 0],
+    explodeDelay: 0,
+    atlasOnly: true,
+  },
+  {
     id: 'silvus',
     name: 'Silvus 4200',
     category: 'communications',
@@ -891,6 +909,7 @@ const SPECS: Record<string, SpecSheet> = {
   silvus: { group: 'Feature', material: 'Aluminum' },
   'silvus-4400': { group: 'Feature', material: 'Aluminum' },
   tw880: { group: 'Feature', material: 'Aluminum' },
+  mpu5: { group: 'Feature', material: 'Aluminum' },
 };
 export const specSheet = (id: string): SpecSheet => SPECS[id] ?? { group: 'Airframe', material: CF };
 

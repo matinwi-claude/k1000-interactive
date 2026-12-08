@@ -33,6 +33,7 @@ export const BUILD_PAYLOADS: { id: string; kind: 'radio' | 'payload'; weightLb: 
   { id: 'silvus', kind: 'radio', weightLb: lb(0.116), confirmed: true }, // Silvus 4200 116 g
   { id: 'silvus-4400', kind: 'radio', weightLb: lb(1.14), confirmed: true }, // Silvus 4400 1.14 kg
   { id: 'tw880', kind: 'radio', weightLb: 2.0, confirmed: false }, // 2x TW880: placeholder weight
+  { id: 'mpu5', kind: 'radio', weightLb: 0.5, confirmed: false }, // MPU5 embedded module: placeholder weight
 ];
 
 /** Parts that leave the 3D aircraft for a given build (solar cells, payloads not fitted). */

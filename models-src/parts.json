@@ -739,6 +739,27 @@
       }
     },
     {
+      "file": "mpu5-embedded-module.stl",
+      "units": "mm",
+      "axes": [
+        "x",
+        "z",
+        "-y"
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "atlasOnly": true,
+      "keep": 0.4,
+      "$comment": "MPU5 131354-001 embedded radio module: drawn in the 2D atlas only",
+      "default": {
+        "id": "mpu5",
+        "material": "grey"
+      }
+    },
+    {
       "file": "starlink.stl",
       "units": "mm",
       "axes": [
