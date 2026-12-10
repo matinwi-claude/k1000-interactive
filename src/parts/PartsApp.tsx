@@ -68,6 +68,7 @@ type PartState = '' | 'hi' | 'sel' | 'dim';
 const AXIS = (32.6 * Math.PI) / 180;
 const U = [Math.cos(AXIS), Math.sin(AXIS)] as const;
 type Cut = { a: number; b: number; len: number; mid: number };
+const LONGEST = Math.max(...BATTERY_PACKS.map((b) => b.length));
 const CUTS = new WeakMap<Part, Cut>();
 function batteryCut(p: Part): Cut {
   let c = CUTS.get(p);
@@ -163,8 +164,9 @@ function Thumb({ p, len }: { p: Part | undefined; len?: number }) {
   const b = p?.box;
   if (!p || !b) return <svg className="pa-thumb" />;
   const pad = 0.12 * Math.max(b[2] - b[0], b[3] - b[1]);
-  // a battery thumbnail leaves room for the longest pack (×2), grown about its centre
-  const room = len === undefined ? [0, 0] : [(batteryCut(p).len / 2) * U[0], (batteryCut(p).len / 2) * U[1]];
+  // a battery thumbnail leaves room for the longest pack, grown about its centre
+  const grow = len === undefined ? 0 : ((LONGEST - 1) * batteryCut(p).len) / 2;
+  const room = [grow * U[0], grow * U[1]];
   const paths = (
     <>
       {p.region && <path className="fill" d={p.region} />}

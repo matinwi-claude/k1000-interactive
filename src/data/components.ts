@@ -84,14 +84,17 @@ export const CATEGORIES: Category[] = [
 ];
 
 /** Battery packs the aircraft supports (shown in the battery's specifications on the 2D parts atlas). */
-/** Supported battery packs. `length` is relative to the drawn 6S16P battery (shown when a long-endurance pack is hovered). */
+/**
+ * Supported battery packs. `length` is relative to the drawn 6S16P battery (shown when a long-endurance pack is hovered).
+ * The longest pack is kept to 1.5×: behind the battery the fuselage stays wide enough for it for only about that much more length.
+ */
 export const BATTERY_PACKS: { name: string; longEndurance: boolean; length: number }[] = [
   { name: 'Standard 6S10P', longEndurance: false, length: 1 },
   { name: 'Standard 6S16P', longEndurance: false, length: 1 },
-  { name: 'Long Endurance 8 subpacks', longEndurance: true, length: 1.25 },
-  { name: 'Long Endurance 10 subpacks', longEndurance: true, length: 1.5 },
-  { name: 'Long Endurance 12 subpacks', longEndurance: true, length: 1.75 },
-  { name: 'Long Endurance 14 subpacks', longEndurance: true, length: 2 },
+  { name: 'Long Endurance 8 subpacks', longEndurance: true, length: 1.125 },
+  { name: 'Long Endurance 10 subpacks', longEndurance: true, length: 1.25 },
+  { name: 'Long Endurance 12 subpacks', longEndurance: true, length: 1.375 },
+  { name: 'Long Endurance 14 subpacks', longEndurance: true, length: 1.5 },
 ];
 
 /** Waveforms supported by each radio (shown under "Waveforms" in its specifications). */
